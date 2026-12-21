@@ -1,8 +1,8 @@
 #include <Arduino.h>
 #include "LedController.h"
 
-constexpr unsigned short LED_PIN = 4;
-constexpr unsigned short BUTTON_PIN = 5;
+constexpr uint8_t LED_PIN = 4;
+constexpr uint8_t BUTTON_PIN = 5;
 constexpr unsigned long BLINK_INTERVAL_MS = 1000;
 constexpr unsigned long PRINT_AVERAGE_LOOP_TIME_INTERVAL = 1000;
 

@@ -2,12 +2,12 @@
 #include <Arduino.h>
 
 LedController::LedController() : 
-    m_ledPin(-1),
+    m_ledPin(0),
     m_currentState(LedState::OFF)
 {
 }
 
-void LedController::init(const int pin) {
+void LedController::init(const uint8_t pin) {
     m_ledPin = pin;
     pinMode(m_ledPin, OUTPUT);
     setState(LedState::OFF);
