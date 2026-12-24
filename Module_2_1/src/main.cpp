@@ -63,7 +63,7 @@ void loop() {
         }
     }
     buttonPressed = false;
-
+ 
     if (currentLedRegime == LedRegime::BLINK &&
         currentTime - lastUpdateLedTime >= BLINK_INTERVAL_MS) {
         lastUpdateLedTime = currentTime;
