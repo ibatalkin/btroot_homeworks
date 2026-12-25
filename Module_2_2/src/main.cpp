@@ -6,7 +6,7 @@ constexpr uint8_t POTENTIOMETER_PIN = 6;
 constexpr uint8_t MOTOR_PWM = 7;
 
 // Relay state change
-constexpr uint16_t relayChangeStateTime = 1000;
+constexpr unsigned long relayChangeStateTime = 1000 * 1000;
 unsigned long relayStartChangeStateTimer = 0;
 bool relayOn = false;
 
@@ -16,9 +16,7 @@ uint16_t relayOnTimes[TESTS_COUNT];
 uint8_t relayTestCount = 0;
 volatile bool relayStateEnabled = false;
 unsigned long relayDebounceTimer = 0;
-constexpr uint8_t relayDebouceTime = 100;
-
-
+constexpr unsigned long relayDebouceTime = 100 * 1000;
 
 void setup()
 {
@@ -31,7 +29,7 @@ void setup()
   pinMode(POTENTIOMETER_PIN, INPUT);
   pinMode(MOTOR_PWM, OUTPUT);
 
-  relayStartChangeStateTimer = millis();
+  relayStartChangeStateTimer = micros();
 }
 
 void UpdateRelayLogic();
@@ -45,32 +43,33 @@ void loop()
 
 void UpdateRelayLogic()
 {
-  const unsigned long currentTime = millis();
+  const unsigned long currentTime = micros();
 
   const bool changeRelayState = currentTime - relayStartChangeStateTimer >= relayChangeStateTime;
   if(changeRelayState)
   {
     relayOn = !relayOn;
     digitalWrite(RELAY_CONTROL_PIN, relayOn ? HIGH : LOW);
-    relayStartChangeStateTimer = millis();
+    relayStartChangeStateTimer = micros();
   }
 
-  if(relayStateEnabled && currentTime - relayDebounceTimer >= relayDebouceTime)
+  if(relayOn && relayStateEnabled &&
+      currentTime - relayDebounceTimer >= relayDebouceTime)
   {
     relayDebounceTimer = currentTime;
 
     const uint16_t changeRelayStateTime = currentTime - relayStartChangeStateTimer;
 
     Serial.print("Relay activation delay: ");
-    Serial.println(changeRelayState);
+    Serial.println(changeRelayStateTime);
 
     relayOnTimes[relayTestCount] = changeRelayStateTime;
     ++relayTestCount;
-    if(relayTestCount > TESTS_COUNT - 1)
+    if(relayTestCount >= TESTS_COUNT)
     {
       relayTestCount = 0;
       uint16_t testsSum = 0;
-      for(int i = 0; i < TESTS_COUNT - 1; ++i)
+      for(int i = 0; i < TESTS_COUNT; ++i)
       {
         testsSum += relayOnTimes[i];
       }
@@ -86,10 +85,9 @@ void UpdateMotorLogic()
   const uint16_t potentiometerValue = analogRead(POTENTIOMETER_PIN);
   const uint8_t pwm = map(potentiometerValue, 0, 4096, 0, 255);
   analogWrite(MOTOR_PWM, pwm);
-  //digitalWrite(MOTOR_PWM, HIGH);
 
-  Serial.print("Potentiometer: ");
-  Serial.print(potentiometerValue);
-  Serial.print("\t PWM: ");
-  Serial.println(pwm);
+  // Serial.print("Potentiometer: ");
+  // Serial.print(potentiometerValue);
+  // Serial.print("\t PWM: ");
+  // Serial.println(pwm);
 }
